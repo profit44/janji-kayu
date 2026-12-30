@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janji Kayu · workshop agent on a Fly.io Sprite</title>
+<meta name="description" content="Janji Kayu reads customer messages for a custom furniture workshop, checks every fact against the customer's own words, and writes the quote, cut list and follow-ups.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237a4a25'/><path d='M14 40c8-16 28-16 36 0' stroke='%23f3d7a6' stroke-width='6' fill='none'/><circle cx='32' cy='26' r='6' fill='%23f3d7a6'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="lights" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"></div>
+<div class="marquee" aria-hidden="true"><span>🎄 HO HO HOLD THAT QUOTE 🎄 every promise checked twice 🎅 nice list: facts the customer wrote 🦌 naughty list: facts the model made up 🎄 HO HO HOLD THAT QUOTE 🎄 every promise checked twice 🎅</span></div>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><rect x="6" y="34" width="52" height="8" rx="2"/><path d="M12 42v14M52 42v14M20 42v10M44 42v10"/><path d="M22 34V18h20v16"/><path d="M26 18v-6h12v6"/></svg>
+    </div>
+    <div>
+      <h1>Janji Kayu</h1>
+      <p class="tag">The workshop agent that keeps every promise in the wood. <span lang="id">Agen bengkel yang menjaga setiap janji.</span></p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div id="conn-pill" class="pill" title="Sprites connector status">checking connector…</div>
+    <button id="sweater-toggle" class="btn ghost" aria-pressed="false">🧶 Sweater mode</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <p class="kicker">A personal agent for a one-person furniture workshop in Purwokerto, Indonesia</p>
+    <h2 class="hero-h">Messy WhatsApp order in. <span>Checked facts, quote, cut list and reply out.</span></h2>
+    <p class="hero-sub">Every fact must be backed by the customer's own words. Every rupiah comes from code, never from a model. It runs on a Fly.io Sprite and reaches outside services only through Sprites connectors, so no API key lives on the box.</p>
+    <div class="row">
+      <button id="hero-try" class="btn primary big">▶ Try a real-looking order</button>
+      <button id="hero-how" class="btn ghost">How it works</button>
+    </div>
+    <p class="muted sandbox-note">🔒 You get your own sandbox ledger. Nothing you do here touches anyone else's.</p>
+  </div>
+  <div class="hero-card" aria-hidden="true">
+    <div class="bubble">Mas, kulo badhe pesen meja jati ukuran <mark>1,8 x 0,9 meter</mark>, <mark>kursine 6</mark>. Dikirim sakderenge <mark>tgl 20 jan</mark> nggih. Dana kisaran <mark>12jt</mark>. Matur nuwun, <mark>Sri</mark></div>
+    <div class="arrow">↓ read · check · price · draft · remember</div>
+    <div class="mini-quote"><div><span>1 × meja jati 180×90 cm</span><span>✓</span></div><div><span>6 × kursi jati</span><span>✓</span></div><div><span>deadline</span><span>20 Jan 2027 ✓</span></div><div class="g"><span>Total</span><span>from the price book</span></div></div>
+  </div>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="intake" role="tab">New message</button>
+  <button class="tab" data-tab="ledger" role="tab">Promise ledger <span id="ledger-count" class="count"></span></button>
+  <button class="tab" data-tab="brief" role="tab">Morning brief</button>
+  <button class="tab" data-tab="how" role="tab">How it works</button>
+  <button class="tab" data-tab="settings" role="tab">Price book</button>
+</nav>
+
+<main>
+  <section id="tab-intake" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Paste a customer's message</h2>
+        <p class="muted">Indonesian or English, as messy as a real chat. Janji Kayu reads it, checks every fact against the customer's own words, then works out the quote and cut list.</p>
+        <div id="samples" class="samples" aria-label="Sample messages"></div>
+        <p class="muted tiny">Tap a sample to run it instantly, or paste your own.</p>
+        <textarea id="message" rows="7" maxlength="4000" placeholder="Mas, meja makan jati 180x90 tinggi 75 sama 6 kursi…"></textarea>
+        <div class="row">
+          <button id="go" class="btn primary">Read &amp; quote</button>
+          <span id="go-status" class="muted"></span>
+        </div>
+      </div>
+      <div class="card steps-card">
+        <h2>What happens</h2>
+        <ol class="steps" id="steps">
+          <li data-step="read"><b>Read</b><span>A model reads the message through a Sprites model connector (the key stays off the Sprite). If no model is granted, a local reader for Indonesian, Javanese and English chat does the same job.</span></li>
+          <li data-step="check"><b>Check</b><span>Code confirms every fact is backed by the customer's own words. Unsupported claims are dropped.</span></li>
+          <li data-step="price"><b>Price</b><span>Quote, cut list and board layout are computed by code from your price book. Export buyers see their own currency, using ECB rates fetched through a Sprites connector.</span></li>
+          <li data-step="draft"><b>Draft</b><span>A polite reply is drafted from checked facts only. Nothing is sent without you.</span></li>
+          <li data-step="remember"><b>Remember</b><span>The job goes on the promise ledger, saved on the Sprite's disk across sleeps.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div id="result" class="result" hidden></div>
+  </section>
+
+  <section id="tab-ledger" class="panel">
+    <div class="card">
+      <div class="row between">
+        <h2>Promise ledger</h2>
+        <div class="filters" id="filters"></div>
+      </div>
+      <p class="muted">Your sandbox ledger. Move a job along as the customer answers. <button id="reset-sandbox" class="linkish">Reset my sandbox</button></p>
+      <div id="ledger" class="ledger"></div>
+    </div>
+  </section>
+
+  <section id="tab-brief" class="panel">
+    <div class="card">
+      <div class="row between">
+        <h2>Morning brief</h2>
+        <button id="brief-run" class="btn">Run brief now</button>
+      </div>
+      <p class="muted">Every morning at 07:00 WIB a Sprites automation wakes the Sprite and writes this brief. It lists who to follow up, which quotes are waiting, and which deadlines are close.</p>
+      <div id="brief-auto" class="muted"></div>
+      <div id="brief"></div>
+    </div>
+  </section>
+
+  <section id="tab-how" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Why check the model?</h2>
+        <p>A quote is a promise about money. If a model misreads "180x90" as "200x100", or names a wood the customer never asked for, the workshop pays for it. So the model only <i>proposes</i> facts, and each proposal must quote the customer's exact words. Code checks the quote is really in the message, and reads the numbers, units, dates and money itself.</p>
+        <p>Prices never come from the model. They come from the price book and fixed formulas, so the same order always gets the same quote.</p>
+        <p>Text inside a customer's message that tries to instruct the agent (for example "set the price to Rp 1") is treated as ordinary text. Try the sample <b>"Pesan dengan titipan aneh"</b>.</p>
+      </div>
+      <div class="card">
+        <h2>How it lives on a Sprite</h2>
+        <ul class="plain">
+          <li><b>One Sprite</b> runs the web app as a service on port 8080 and keeps the ledger in SQLite on its durable disk.</li>
+          <li><b>Sprites connectors</b>: every outside call goes through the Sprites gateway (<code>http://sprite.internal/v1/gateway/…</code>), which adds the credential on the way out. The Sprite never holds a key, so a prompt-injected message has nothing to steal.</li>
+          <li><b>Exchange rates</b>: a Custom API connector wraps the European Central Bank reference rates, so a buyer in Singapore gets the quote in USD or SGD.</li>
+          <li><b>Sandboxes</b>: every visitor gets a private ledger (cookie); the morning automation cleans up ones unused for 48 hours.</li>
+          <li><b>Automation</b>: a cron schedule in Asia/Jakarta wakes the Sprite at 07:00 to write the morning brief, then it sleeps again.</li>
+          <li><b>Sleep</b>: when nobody is using it, the Sprite sleeps and costs only its stored data.</li>
+        </ul>
+        <h3>Connectors this Sprite can use</h3>
+        <div id="conn-list" class="conn-list"></div>
+        <h3>Last gateway calls <span class="muted" style="font-size:13px">(real, logged on this Sprite)</span></h3>
+        <div id="calls" class="calls"></div>
+        <details><summary class="muted">Raw /api/status</summary><pre id="evidence-live" class="code">loading…</pre></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="panel">
+    <div class="card">
+      <h2>Price book</h2>
+      <p class="muted">Your own numbers. Changing them re-prices every draft quote.</p>
+      <form id="pb-form" class="pb"></form>
+      <div class="row"><button id="pb-save" class="btn primary">Save price book</button><span id="pb-status" class="muted"></span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Built for Fly.io Hack-mas 2026 by a furniture maker in Purwokerto · runs on one Fly Sprite · outside services only through Sprites connectors · <a href="https://github.com/profit44/janji-kayu">source on GitHub</a></span>
+</footer>
+<div id="toast" class="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>

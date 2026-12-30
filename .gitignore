@@ -1,0 +1,9 @@
+data/*.sqlite3*
+__pycache__/
+*.pyc
+# private notes and drafts
+PLAN.md
+DRAFTS.md
+# scratch debug helpers
+tools/dbg*
+tools/messy_eval*.py

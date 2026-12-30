@@ -1,0 +1,57 @@
+// Screenshots of the live demo. Run: NODE_PATH=<dir with playwright-core> node tools/snap.mjs [url]
+import { chromium } from 'playwright-core';
+const URL = process.argv[2] || 'https://janji-kayu-casxz.sprites.app';
+const out = process.env.OUT || 'media';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const errors = [];
+async function page(vp) {
+  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: vp.width < 600 ? 2 : 1 });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  return p;
+}
+const p = await page({ width: 1440, height: 900 });
+await p.goto(URL, { waitUntil: 'networkidle' });
+await p.waitForTimeout(800);
+await p.screenshot({ path: out + '/01-home.png' });
+const run = async (label, file) => {
+  await p.click('.tab[data-tab="intake"]');
+  await p.evaluate(() => { const r = document.querySelector('#result'); r.innerHTML = ''; r.hidden = true; });
+  await p.click('#samples .chip >> text=' + label);
+  await p.waitForSelector('#result:not([hidden]) .facts', { timeout: 30000 });
+  await p.waitForSelector('#result .so.done, #result .so.off', { timeout: 120000 }).catch(() => {});
+  await p.waitForTimeout(900);
+  await p.evaluate(() => document.querySelector('#result').scrollIntoView());
+  await p.waitForTimeout(400);
+  await p.screenshot({ path: out + '/' + file, fullPage: false });
+};
+await run('Javanese chat', '02-javanese-checked.png');
+await p.evaluate(() => document.querySelectorAll('#result .card')[1].scrollIntoView());
+await p.waitForTimeout(300);
+await p.screenshot({ path: out + '/03-quote-cutlist.png' });
+await run('Export order in USD', '04-export-usd.png');
+await p.evaluate(() => document.querySelectorAll('#result .card')[1].scrollIntoView());
+await p.waitForTimeout(300);
+await p.screenshot({ path: out + '/05-export-usd-quote.png' });
+await run('Pesan dengan titipan aneh', '06-injection.png');
+await p.click('.tab[data-tab="ledger"]'); await p.waitForTimeout(800);
+await p.screenshot({ path: out + '/07-ledger.png' });
+await p.click('.tab[data-tab="brief"]'); await p.waitForTimeout(800);
+await p.screenshot({ path: out + '/08-brief.png' });
+await p.click('.tab[data-tab="how"]'); await p.waitForTimeout(1200);
+await p.screenshot({ path: out + '/09-how-connectors.png', fullPage: true });
+await p.click('#sweater-toggle'); await p.click('.tab[data-tab="intake"]'); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(800);
+await p.screenshot({ path: out + '/10-sweater.png' });
+await run('Meja makan + 6 kursi', '11-sweater-result.png');
+const m = await page({ width: 390, height: 844 });
+await m.goto(URL, { waitUntil: 'networkidle' });
+await m.waitForTimeout(600);
+await m.screenshot({ path: out + '/12-mobile-home.png' });
+await m.click('#hero-try');
+await m.waitForSelector('#result:not([hidden]) .facts', { timeout: 30000 });
+await m.waitForTimeout(800);
+await m.evaluate(() => document.querySelector('#result').scrollIntoView());
+await m.screenshot({ path: out + '/13-mobile-result.png' });
+console.log(JSON.stringify({ errors }));
+await browser.close();

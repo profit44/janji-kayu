@@ -1,0 +1,49 @@
+{
+  "currency": "IDR",
+  "note": "Starting prices for the demo. Edit them in Settings; they are the workshop's own numbers, not market quotes.",
+  "waste_pct": 20,
+  "woods": {
+    "jati": {
+      "label": "Jati (teak)",
+      "price_per_m3": 18000000
+    },
+    "mahoni": {
+      "label": "Mahoni (mahogany)",
+      "price_per_m3": 9000000
+    },
+    "mindi": {
+      "label": "Mindi",
+      "price_per_m3": 6500000
+    },
+    "sonokeling": {
+      "label": "Sonokeling (rosewood)",
+      "price_per_m3": 22000000
+    },
+    "pinus": {
+      "label": "Pinus (pine)",
+      "price_per_m3": 4500000
+    },
+    "kamper": {
+      "label": "Kamper (camphor wood)",
+      "price_per_m3": 7500000
+    },
+    "meranti": {
+      "label": "Meranti",
+      "price_per_m3": 6000000
+    },
+    "trembesi": {
+      "label": "Trembesi / suar (raintree)",
+      "price_per_m3": 9500000
+    }
+  },
+  "labor_hour_rate": 35000,
+  "finish_per_m2": 85000,
+  "delivery_flat": 250000,
+  "margin_pct": 25,
+  "deposit_pct": 50,
+  "quote_valid_days": 7,
+  "board": {
+    "length_cm": 200,
+    "width_cm": 20
+  }
+}
